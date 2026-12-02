@@ -1,5 +1,7 @@
 # About
 
+`servette` is the backend server project behind [Sonette](https://github.com/aleksis-udris/Sonette) which processes, saves and serves all the information entered and observed in Sonette.
+
 # Server Set-Up
 
 ## PostgreSQL
