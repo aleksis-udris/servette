@@ -48,9 +48,9 @@ async def display_artist(artist_id: str):
 async def album_info(album_id: str):
     return await album_deep(album_id)
 
-@app.get("/album/{album_id}")
-async def display_album(album_id: str):
-    return None
+@app.get("/albums")
+async def albums():
+    return await albums_surface()
 
 @app.get("/song/{song_id}/detailed")
 async def song_info(song_id: str):
@@ -85,6 +85,10 @@ def picture(bucket: str, key: str):
         raise HTTPException(status_code=404, detail="File not found")
 
     return FileResponse(file_path)
+
+@app.get("/songs")
+async def songs():
+    return await songs_surface()
 
 # Token Auth Required (Not Done)
 @app.get("/song/{song_id}/stream/{quality}", response_class=StreamingResponse)

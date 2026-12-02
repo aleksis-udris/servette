@@ -1,6 +1,25 @@
 from api.tools import *
 from fastapi import HTTPException
 
+async def artist_surface(artist_id: str) -> dict:
+    artist_query = """
+                        SELECT 
+                            artist_id, name, img_bucket, img_storage_key, verified_at  
+                        FROM music_service.artist
+                        WHERE artist_id = $1"""
+
+    conn = await open_connection()
+
+    artist_data = await conn.fetchrow(artist_query, artist_id)
+
+    data = {}
+
+    data["artist"] = {**dict(artist_data)}
+
+    await close_connection(conn)
+
+    return data
+
 async def artist_deep(artist_id: str) -> dict: 
 
     artist_query = """
@@ -11,7 +30,7 @@ async def artist_deep(artist_id: str) -> dict:
 
     monthly_listeners_query = """
                                 SELECT
-                                    COALESCE(monthly_listeners, 0)
+                                    COALESCE(monthly_listeners, 0) AS total_listens
                                 FROM music_service.artist_monthly_listeners
                                 WHERE artist_id = $1"""
 
@@ -91,6 +110,8 @@ async def artist_deep(artist_id: str) -> dict:
 
         data["all_albums"][album_id]["artists"] = [dict(artist) for artist in album_artists]
 
+    await close_connection(conn)
+
     return data
 
 async def album_deep(album_id: str) -> dict:
@@ -148,6 +169,8 @@ async def album_deep(album_id: str) -> dict:
             song_artists = album_artists
 
         data["album_songs"][song_id]["artists"] = [dict(artist) for artist in song_artists]
+
+    await close_connection(conn)
     
     return data
 
@@ -173,6 +196,12 @@ async def song_metadata(song_id: str) -> dict:
                     FROM music_service.song_mood AS sm
                     LEFT JOIN music_service.mood AS m ON sm.mood_id = m.mood_id
                     WHERE sm.song_id = $1"""
+
+    lyrics_query = """
+                    SELECT
+                        lyric_id, bucket, storage_key, format
+                    FROM music_service.lyrics
+                    WHERE song_id = $1"""
     
     conn = await open_connection()
 
@@ -189,8 +218,83 @@ async def song_metadata(song_id: str) -> dict:
     moods = await conn.fetch(mood_query, song_id)
 
     data["song"]["moods"] = [dict(mood) for mood in moods]
+
+    lyrics_data = await conn.fetch(lyrics_query, song_id)
+
+    data["song"]["lyrics"] = [dict(lyrics) for lyrics in lyrics_data]
+
+    await close_connection(conn)
     
     return data
 
 async def playlist_deep(playlist_id: str) -> dict:
     return None
+
+async def songs_surface() -> dict:
+    song_query = """
+                    SELECT
+                        s.song_id, s.title, s.track_num, s.duration_ms, s.explicit, a.img_bucket, a.img_storage_key
+                    FROM music_service.song AS s
+                    JOIN music_service.album AS a ON s.album_id = a.album_id
+                    LIMIT 16"""
+
+    song_artists_query = """
+                            SELECT
+                                a.artist_id, a.name
+                            FROM music_service.artist_song AS sa
+                            JOIN music_service.artist AS a ON sa.artist_id = a.artist_id
+                            WHERE sa.song_id = $1"""
+
+    data = {}
+
+    conn = await open_connection()
+
+    songs_rows = await conn.fetch(song_query)
+
+    data["songs"] = {
+            row["song_id"]: {**dict(row), "artists": []}
+            for row in songs_rows
+        }
+    
+    for song_id in data["songs"]:
+        song_artists = await conn.fetch(song_artists_query, song_id)
+
+        data["songs"][song_id]["artists"] = [dict(artist) for artist in song_artists]
+
+    await close_connection(conn)
+    
+    return data
+
+async def albums_surface() -> dict:
+    albums_query = """
+                    SELECT
+                        album_id, title, img_bucket, img_storage_key, type, total_tracks
+                    FROM music_service.album
+                    LIMIT 6"""
+    
+    album_artists_query = """
+                            SELECT
+                                a.artist_id, a.name
+                            FROM music_service.artist_album AS aa
+                            JOIN music_service.artist AS a ON aa.artist_id = a.artist_id
+                            WHERE aa.album_id = $1"""
+
+    data = {}
+
+    conn = await open_connection()
+
+    albums_rows = await conn.fetch(albums_query)
+
+    data["albums"] = {
+        row["album_id"]: {**dict(row), "artists": []}
+        for row in albums_rows
+    }
+
+    for album_id in data["albums"]:
+        album_artists = await conn.fetch(album_artists_query, album_id)
+
+        data["albums"][album_id]["artists"] = [dict(artist) for artist in album_artists]
+
+    await close_connection(conn)
+
+    return data
