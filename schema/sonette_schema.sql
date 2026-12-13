@@ -31,7 +31,8 @@ CREATE TABLE IF NOT EXISTS artist (
 	formed_year int NOT NULL,
 	img_bucket varchar NOT NULL,
 	img_storage_key varchar NOT NULL,
-	verified_at timestamp
+	verified_at timestamp,
+	created_at timestamp DEFAULT current_timestamp NOT NULL
 );
 
 CREATE INDEX ON artist("name");
@@ -47,7 +48,7 @@ CREATE TABLE IF NOT EXISTS album (
 	"label" varchar,
 	total_tracks int,
 	duration_ms int,
-	created_at timestamp
+	created_at timestamp DEFAULT current_timestamp
 );
 
 CREATE INDEX ON album(title);
@@ -74,7 +75,7 @@ CREATE TABLE IF NOT EXISTS song (
 	lyrics varchar,
 	bpm int,
 	key_signature varchar,
-	created_at timestamp
+	created_at timestamp DEFAULT current_timestamp
 );
 
 CREATE INDEX song_title_idx ON song(title);
@@ -99,6 +100,8 @@ CREATE TABLE IF NOT EXISTS lyrics (
 	bucket varchar NOT NULL,
 	format lyric_format NOT NULL
 );
+
+CREATE INDEX lyrics_song_id_index ON lyrics (song_id);
 
 DROP TABLE IF EXISTS audio_file;
 CREATE TABLE IF NOT EXISTS audio_file (
@@ -131,16 +134,30 @@ CREATE TABLE IF NOT EXISTS "user" (
 	plan plan_tier,
 	active bool,
 	last_active timestamp,
-	created_at timestamp,
+	created_at timestamp DEFAULT current_timestamp,
 	deleted_at timestamp
 );
+
+CREATE INDEX user_username_idx ON music_service."user"(username);
+CREATE INDEX user_email_idx ON music_service."user"(email);
+
+CREATE TABLE music_service.refresh_token (
+    id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    token VARCHAR(255) NOT NULL UNIQUE,
+    user_id UUID NOT NULL REFERENCES music_service."user"(user_id) ON DELETE CASCADE,
+    expires_at TIMESTAMP NOT NULL,
+    created_at TIMESTAMP NOT NULL DEFAULT current_timestamp
+);
+
+CREATE INDEX idx_refresh_token_user_id ON music_service.refresh_token (user_id);
 
 DROP TABLE IF EXISTS device;
 CREATE TABLE IF NOT EXISTS device (
 	device_id UUID PRIMARY KEY DEFAULT uuid_generate_v1(),
 	user_id UUID REFERENCES "user"(user_id) ON DELETE CASCADE,
 	"type" device_type,
-	verified_at timestamp
+	verified_at timestamp,
+	created_at timestamp default current_timestamp not null
 );
 
 CREATE INDEX ON device(user_id);
@@ -262,6 +279,7 @@ CREATE TABLE IF NOT EXISTS friendship_song (
 	second_user_id UUID REFERENCES "user"(user_id) ON DELETE CASCADE,
 	song_id UUID REFERENCES song(song_id) ON DELETE CASCADE,
 	"state" song_state,
+	created_at timestamp DEFAULT current_timestamp NOT NULL,
 	expires_by timestamp,
 	PRIMARY KEY (user_id, second_user_id)
 );
@@ -287,7 +305,8 @@ CREATE TABLE IF NOT EXISTS mood (
 	mood_id UUID PRIMARY KEY DEFAULT uuid_generate_v1(),
 	"name" varchar,
 	description varchar,
-	color_hex varchar
+	color_hex varchar,
+	created_at timestamp DEFAULT current_timestamp NOT NULL
 );
 
 DROP TABLE IF EXISTS genre;
@@ -295,7 +314,8 @@ CREATE TABLE IF NOT EXISTS genre(
 	genre_id UUID PRIMARY KEY DEFAULT uuid_generate_v1(),
 	parent_genre_id UUID REFERENCES genre(genre_id) ON DELETE CASCADE,
 	"name" varchar,
-	description varchar
+	description varchar,
+	created_at timestamp DEFAULT current_timestamp NOT NULL
 );
 
 DROP TABLE IF EXISTS song_mood;

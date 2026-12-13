@@ -54,50 +54,22 @@ pg_timetable postgresql://scheduler:somestrong@localhost/my_database --clientnam
 ```
 
 
-## FastAPI
+## Spring Boot
 
-For information about setting up uv refer to [the official uv installation guide](https://docs.astral.sh/uv/getting-started/installation/).
+The backend is in the `servette` directory and requires Java 17 and PostgreSQL. First, execute `schema/sonette_schema.sql` against the target database.
 
-### Enviornmental variables
+From the repository root, copy the example configuration and edit it with the database credentials, a strong JWT secret, and the storage directory:
 
-Open the terminal and navigate to the api directory:
-
-```
-cd C:/path/to/servette/api
+```powershell
+Copy-Item servette\src\main\resources\application.properties.example servette\src\main\resources\application.properties
 ```
 
-Clone the enviornment file with:
+Run the tests and start the server with the Gradle wrapper:
 
-```
-cl .env.example .env
-```
-
-Populate the enviornment and populate the variables.
-
-### Setting up the server
-
-First, to download all the packages necessary for operation run:
-
-```
-uv sync
-```
-
-After the sync has completed. To run the production server run:
-
-```
-uv run fastapi run ./src/api/__init__.py
-```
-
-To run the development server run:
-
-```
-uv run fastapi dev ./src/api/__init__.py
-```
-
-If you want the server to run on a port other than `port 8000` append the following snippet to the end of the previus command:
-
-```
---port 8000
+```powershell
+cd servette
+.\gradlew.bat test
+.\gradlew.bat bootRun
 ```
 
 ### DNS configuration

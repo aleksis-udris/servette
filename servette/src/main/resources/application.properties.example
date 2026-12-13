@@ -1,0 +1,22 @@
+spring.application.name=APP_NAME
+
+spring.datasource.url=jdbc:DATABASE_TYPE://localhost:PORT/SCHEMA
+spring.datasource.username=YOUR_DB_USER
+spring.datasource.password=YOUR_DB_USER_PASS
+
+jwt.secret=JWT_SECRET
+
+# 30 minutes
+jwt.access-token-expiration=1800000
+
+# 90 days
+jwt.refresh-token-expiration=7776000000
+
+# Storage Directory
+servette.storage.storage-directory=C:/path/to/dir
+# 1MB
+servette.stream.chunk-size=1048576
+
+# Automatically updates schema in dev (use 'validate' + Flyway/Liquibase in production)
+spring.jpa.hibernate.ddl-auto=none
+spring.jpa.open-in-view=false

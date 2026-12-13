@@ -6,12 +6,51 @@
 /ingestor/venv
 
 ### API Specific Ignore Rules
-/api/.venv
-/api/src/api/__pycache__
-/api/src/api/.env
-/api/src/api/index.html
 /schema/insert_statements.sql
 /quick_db_info_editor/*
-/song_data.txt
-commands.md
 schema/Queries.sql
+
+### Application Properties SpringBoot ###
+/servette/src/main/resources/application.properties
+
+HELP.md
+servette/.gradle
+build/
+!servette/gradle/wrapper/gradle-wrapper.jar
+!**/src/main/**/build/
+!**/src/test/**/build/
+
+### STS ###
+.apt_generated
+.classpath
+.factorypath
+.project
+.settings
+.springBeans
+.sts4-cache
+bin/
+!**/src/main/**/bin/
+!**/src/test/**/bin/
+
+### IntelliJ IDEA ###
+.idea/
+servette/.idea
+*.iws
+*.iml
+*.ipr
+out/
+!**/src/main/**/out/
+!**/src/test/**/out/
+
+### NetBeans ###
+/nbproject/private/
+/nbbuild/
+/dist/
+/nbdist/
+/.nb-gradle/
+
+### VS Code ###
+.vscode/
+
+### Kotlin ###
+servette/.kotlin
