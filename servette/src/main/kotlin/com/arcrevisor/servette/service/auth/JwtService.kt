@@ -3,9 +3,9 @@ package com.arcrevisor.servette.service.auth
 import com.arcrevisor.servette.config.JwtProperties
 import com.arcrevisor.servette.dto.auth.AuthResponse
 import com.arcrevisor.servette.model.auth.RefreshToken
-import com.arcrevisor.servette.model.user.User
+import com.arcrevisor.servette.model.auth.User
 import com.arcrevisor.servette.repository.auth.RefreshTokenRepository
-import com.arcrevisor.servette.repository.user.UserRepository
+import com.arcrevisor.servette.repository.auth.UserRepository
 import com.auth0.jwt.JWT
 import com.auth0.jwt.JWTVerifier
 import com.auth0.jwt.algorithms.Algorithm
@@ -76,7 +76,7 @@ class JwtService(
         val expiresAt = LocalDateTime.now(ZoneOffset.UTC)
             .plus(jwtProperties.refreshTokenExpiration, ChronoUnit.MILLIS)
 
-        var refreshToken = RefreshToken()
+        val refreshToken = RefreshToken()
 
         refreshToken.token = tokenHash
         refreshToken.user = user

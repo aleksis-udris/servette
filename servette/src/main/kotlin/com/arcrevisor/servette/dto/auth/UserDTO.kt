@@ -1,4 +1,4 @@
-package com.arcrevisor.servette.dto.user
+package com.arcrevisor.servette.dto.auth
 
 import com.fasterxml.jackson.annotation.JsonAlias
 import com.fasterxml.jackson.annotation.JsonProperty

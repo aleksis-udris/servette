@@ -1,5 +1,6 @@
-package com.arcrevisor.servette.model.catalog
+package com.arcrevisor.servette.model.catalog.artist
 
+import com.arcrevisor.servette.model.catalog.song.Song
 import jakarta.persistence.Column
 import jakarta.persistence.Embeddable
 import jakarta.persistence.EmbeddedId

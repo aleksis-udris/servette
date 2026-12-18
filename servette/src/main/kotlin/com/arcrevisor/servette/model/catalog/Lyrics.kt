@@ -1,5 +1,6 @@
 package com.arcrevisor.servette.model.catalog
 
+import com.arcrevisor.servette.model.catalog.song.Song
 import jakarta.persistence.Column
 import jakarta.persistence.Entity
 import jakarta.persistence.EnumType
@@ -8,7 +9,6 @@ import jakarta.persistence.FetchType
 import jakarta.persistence.Id
 import jakarta.persistence.Index
 import jakarta.persistence.JoinColumn
-import jakarta.persistence.JoinColumns
 import jakarta.persistence.ManyToOne
 import jakarta.persistence.Table
 import org.hibernate.annotations.ColumnDefault
@@ -53,6 +53,8 @@ class Lyrics {
         if (other !is Lyrics) return false
         return lyricsId != null && lyricsId == other.lyricsId
     }
+
+    final override fun hashCode(): Int = javaClass.hashCode()
 }
 
 enum class LyricFormat {

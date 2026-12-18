@@ -1,12 +1,9 @@
-package com.arcrevisor.servette.service.catalog
+package com.arcrevisor.servette.service.catalog.artist
 
-import com.arcrevisor.servette.model.catalog.Album
-import com.arcrevisor.servette.model.catalog.Artist
-import com.arcrevisor.servette.model.catalog.ArtistAlbum
-import com.arcrevisor.servette.model.catalog.ArtistSong
-import com.arcrevisor.servette.model.catalog.Song
+import com.arcrevisor.servette.model.catalog.album.Album
+import com.arcrevisor.servette.model.catalog.artist.Artist
+import com.arcrevisor.servette.model.catalog.artist.ArtistAlbum
 import com.arcrevisor.servette.repository.catalog.ArtistAlbumRepository
-import com.arcrevisor.servette.repository.catalog.ArtistSongRepository
 import org.springframework.stereotype.Service
 
 @Service

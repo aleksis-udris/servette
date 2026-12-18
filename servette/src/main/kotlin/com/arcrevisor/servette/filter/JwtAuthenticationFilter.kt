@@ -1,6 +1,6 @@
 package com.arcrevisor.servette.filter
 
-import com.arcrevisor.servette.dto.user.AuthUser
+import com.arcrevisor.servette.dto.auth.AuthUser
 import com.arcrevisor.servette.service.auth.JwtService
 import jakarta.servlet.FilterChain
 import jakarta.servlet.http.HttpServletRequest

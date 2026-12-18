@@ -1,8 +1,6 @@
-package com.arcrevisor.servette.service.catalog
+package com.arcrevisor.servette.service.catalog.album
 
-import com.arcrevisor.servette.model.catalog.Album
-import com.arcrevisor.servette.model.catalog.Artist
-import com.arcrevisor.servette.model.catalog.ArtistAlbum
+import com.arcrevisor.servette.model.catalog.album.Album
 import com.arcrevisor.servette.repository.catalog.AlbumRepository
 import org.springframework.stereotype.Service
 import java.util.UUID
@@ -19,6 +17,6 @@ class AlbumService(
     }
 
     fun getSuggestedAlbums(): List<Album> {
-        return albumRepository.findAllTop6By()
+        return albumRepository.findTop6By()
     }
 }

@@ -1,7 +1,6 @@
-package com.arcrevisor.servette.service.catalog
+package com.arcrevisor.servette.service.catalog.artist
 
-import com.arcrevisor.servette.model.catalog.Artist
-import com.arcrevisor.servette.model.catalog.Song
+import com.arcrevisor.servette.model.catalog.artist.Artist
 import com.arcrevisor.servette.repository.catalog.ArtistRepository
 import org.springframework.stereotype.Service
 import java.util.UUID
@@ -11,7 +10,7 @@ class ArtistService(
     private val artistRepository: ArtistRepository,
 ) {
     fun getSuggestedArtists(): List<Artist> {
-        return artistRepository.findAllTop9By()
+        return artistRepository.findTop9By()
     }
 
     fun getArtist(artistId: UUID): Artist {

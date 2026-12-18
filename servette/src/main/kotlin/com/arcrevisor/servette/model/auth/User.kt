@@ -1,6 +1,5 @@
-package com.arcrevisor.servette.model.user
+package com.arcrevisor.servette.model.auth
 
-import com.arcrevisor.servette.model.auth.RefreshToken
 import jakarta.persistence.Column
 import jakarta.persistence.Entity
 import jakarta.persistence.EnumType

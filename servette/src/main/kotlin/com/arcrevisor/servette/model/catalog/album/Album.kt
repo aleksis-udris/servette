@@ -1,4 +1,4 @@
-package com.arcrevisor.servette.model.catalog
+package com.arcrevisor.servette.model.catalog.album
 
 import jakarta.persistence.Column
 import jakarta.persistence.Entity

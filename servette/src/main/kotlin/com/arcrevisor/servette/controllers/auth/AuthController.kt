@@ -1,13 +1,13 @@
-package com.arcrevisor.servette.controllers
+package com.arcrevisor.servette.controllers.auth
 
 import com.arcrevisor.servette.config.SecurityConfig
 import com.arcrevisor.servette.dto.auth.AuthResponse
-import com.arcrevisor.servette.dto.user.LoginRequest
 import com.arcrevisor.servette.dto.auth.RefreshTokenRequest
-import com.arcrevisor.servette.dto.user.RegisterRequest
-import com.arcrevisor.servette.model.user.User
+import com.arcrevisor.servette.dto.auth.LoginRequest
+import com.arcrevisor.servette.dto.auth.RegisterRequest
+import com.arcrevisor.servette.model.auth.User
 import com.arcrevisor.servette.service.auth.JwtService
-import com.arcrevisor.servette.service.user.UserService
+import com.arcrevisor.servette.service.auth.UserService
 import jakarta.transaction.Transactional
 import org.springframework.http.HttpStatus
 import org.springframework.http.ResponseEntity

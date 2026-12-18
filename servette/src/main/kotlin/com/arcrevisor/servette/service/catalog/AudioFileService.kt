@@ -2,7 +2,6 @@ package com.arcrevisor.servette.service.catalog
 
 import com.arcrevisor.servette.model.catalog.AudioFile
 import com.arcrevisor.servette.model.catalog.QualityTier
-import com.arcrevisor.servette.model.catalog.Song
 import com.arcrevisor.servette.repository.catalog.AudioFileRepository
 import org.springframework.stereotype.Service
 import java.util.UUID

@@ -1,4 +1,4 @@
-package com.arcrevisor.servette.controllers
+package com.arcrevisor.servette.controllers.catalog
 
 import com.arcrevisor.servette.dto.catalog.AlbumResponse
 import com.arcrevisor.servette.dto.catalog.AlbumSongResponse
@@ -10,12 +10,12 @@ import com.arcrevisor.servette.dto.catalog.ArtistSongResponse
 import com.arcrevisor.servette.dto.catalog.DetailedAlbumResponse
 import com.arcrevisor.servette.dto.catalog.DetailedArtistResponse
 import com.arcrevisor.servette.dto.catalog.SongResponse
-import com.arcrevisor.servette.model.catalog.ArtistSong
-import com.arcrevisor.servette.service.catalog.AlbumService
-import com.arcrevisor.servette.service.catalog.ArtistAlbumService
-import com.arcrevisor.servette.service.catalog.ArtistService
-import com.arcrevisor.servette.service.catalog.ArtistSongService
-import com.arcrevisor.servette.service.catalog.SongService
+import com.arcrevisor.servette.model.catalog.artist.ArtistSong
+import com.arcrevisor.servette.service.catalog.album.AlbumService
+import com.arcrevisor.servette.service.catalog.artist.ArtistAlbumService
+import com.arcrevisor.servette.service.catalog.artist.ArtistService
+import com.arcrevisor.servette.service.catalog.artist.ArtistSongService
+import com.arcrevisor.servette.service.catalog.song.SongService
 import org.springframework.web.bind.annotation.GetMapping
 import org.springframework.web.bind.annotation.PathVariable
 import org.springframework.web.bind.annotation.RequestMapping
@@ -34,19 +34,18 @@ class CatalogController(
     @GetMapping("/songs/suggested")
     fun getSuggestedSongs(): List<SongResponse> {
         val songs = songService.getSuggestedSongs()
-        var songDTOs: List<SongResponse> = emptyList()
 
-        songDTOs = songs.map{ song ->
+        val songDTOs: List<SongResponse> = songs.map{ song ->
             val returnArtists = artistSongService
                 .getSongArtists(song)
                 .sortedWith(compareBy<ArtistSong> { it.role }
                     .thenBy { requireNotNull(it.artist).name })
                 .map { artist ->
                     ArtistReferenceSong(
-                    artistId = requireNotNull(artist.artist).artistId.toString(),
-                    name = requireNotNull(artist.artist).name ?: "Unknown artist",
-                    role = artist.role.toString()
-                )
+                        artistId = requireNotNull(artist.artist).artistId.toString(),
+                        name = requireNotNull(artist.artist).name ?: "Unknown artist",
+                        role = artist.role.toString()
+                    )
             }
 
             SongResponse(
@@ -65,9 +64,8 @@ class CatalogController(
     @GetMapping("/artists/suggested")
     fun getSuggestedArtists(): List<ArtistResponse> {
         val artists = artistService.getSuggestedArtists()
-        var artistDTOs: List<ArtistResponse> = emptyList()
 
-        artistDTOs = artists.map { artist ->
+        val artistDTOs: List<ArtistResponse> = artists.map { artist ->
             ArtistResponse(
                 artistId = artist.artistId.toString(),
                 name = artist.name ?: "Unknown artist",

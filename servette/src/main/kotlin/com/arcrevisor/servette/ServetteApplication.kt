@@ -3,7 +3,7 @@ package com.arcrevisor.servette
 import com.arcrevisor.servette.config.JwtProperties
 import com.arcrevisor.servette.config.StorageProperties
 import com.arcrevisor.servette.config.StreamProperties
-import com.arcrevisor.servette.dto.user.AuthUser
+import com.arcrevisor.servette.dto.auth.AuthUser
 import org.springframework.boot.autoconfigure.SpringBootApplication
 import org.springframework.boot.context.properties.EnableConfigurationProperties
 import org.springframework.boot.runApplication

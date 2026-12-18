@@ -1,5 +1,8 @@
-package com.arcrevisor.servette.model.catalog
+package com.arcrevisor.servette.model.catalog.song
 
+import com.arcrevisor.servette.model.catalog.album.Album
+import com.arcrevisor.servette.model.catalog.AudioFile
+import com.arcrevisor.servette.model.catalog.artist.ArtistSong
 import jakarta.persistence.Column
 import jakarta.persistence.Entity
 import jakarta.persistence.FetchType

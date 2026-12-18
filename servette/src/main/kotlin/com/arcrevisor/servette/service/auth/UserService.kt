@@ -1,8 +1,8 @@
-package com.arcrevisor.servette.service.user
+package com.arcrevisor.servette.service.auth
 
-import com.arcrevisor.servette.dto.user.LoginRequest
-import com.arcrevisor.servette.model.user.User
-import com.arcrevisor.servette.repository.user.UserRepository
+import com.arcrevisor.servette.dto.auth.LoginRequest
+import com.arcrevisor.servette.model.auth.User
+import com.arcrevisor.servette.repository.auth.UserRepository
 import org.springframework.security.crypto.password.PasswordEncoder
 import org.springframework.stereotype.Service
 

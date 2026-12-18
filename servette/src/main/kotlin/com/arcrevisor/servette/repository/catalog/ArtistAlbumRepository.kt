@@ -1,16 +1,12 @@
 package com.arcrevisor.servette.repository.catalog
 
-import com.arcrevisor.servette.model.catalog.Album
-import com.arcrevisor.servette.model.catalog.Artist
-import com.arcrevisor.servette.model.catalog.ArtistAlbum
-import com.arcrevisor.servette.model.catalog.ArtistAlbumId
-import com.arcrevisor.servette.model.catalog.ArtistSong
-import com.arcrevisor.servette.model.catalog.ArtistSongId
-import com.arcrevisor.servette.model.catalog.Song
+import com.arcrevisor.servette.model.catalog.album.Album
+import com.arcrevisor.servette.model.catalog.artist.Artist
+import com.arcrevisor.servette.model.catalog.artist.ArtistAlbum
+import com.arcrevisor.servette.model.catalog.artist.ArtistAlbumId
 import org.springframework.data.jpa.repository.EntityGraph
 import org.springframework.data.jpa.repository.JpaRepository
 import org.springframework.stereotype.Repository
-import java.util.UUID
 
 @Repository
 interface ArtistAlbumRepository : JpaRepository<ArtistAlbum, ArtistAlbumId> {

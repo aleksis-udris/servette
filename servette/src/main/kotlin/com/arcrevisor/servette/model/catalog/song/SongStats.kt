@@ -1,4 +1,4 @@
-package com.arcrevisor.servette.model.catalog
+package com.arcrevisor.servette.model.catalog.song
 
 import jakarta.persistence.Column
 import jakarta.persistence.Entity
@@ -8,10 +8,7 @@ import jakarta.persistence.JoinColumn
 import jakarta.persistence.MapsId
 import jakarta.persistence.OneToOne
 import jakarta.persistence.Table
-import org.hibernate.annotations.ColumnDefault
-import org.hibernate.annotations.Generated
 import org.hibernate.annotations.Immutable
-import org.hibernate.generator.EventType
 import java.util.UUID
 
 @Entity
