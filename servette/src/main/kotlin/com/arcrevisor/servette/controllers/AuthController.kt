@@ -11,6 +11,8 @@ import com.arcrevisor.servette.service.user.UserService
 import jakarta.transaction.Transactional
 import org.springframework.http.HttpStatus
 import org.springframework.http.ResponseEntity
+import org.springframework.web.bind.annotation.GetMapping
+import org.springframework.web.bind.annotation.PathVariable
 import org.springframework.web.bind.annotation.PostMapping
 import org.springframework.web.bind.annotation.RequestBody
 import org.springframework.web.bind.annotation.RequestMapping
@@ -63,6 +65,20 @@ class AuthController(
     fun refresh(@RequestBody request: RefreshTokenRequest): ResponseEntity<AuthResponse> {
         val response = jwtService.rotateRefreshToken(request.refreshToken)
             ?: return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build()
+
+        return ResponseEntity.ok(response)
+    }
+
+    @GetMapping("/check/email/{email}")
+    fun checkEmail(@PathVariable email: String): ResponseEntity<Boolean> {
+        val response = userService.checkEmail(email)
+
+        return ResponseEntity.ok(response)
+    }
+
+    @GetMapping("/check/username/{username}")
+    fun checkUsername(@PathVariable username: String): ResponseEntity<Boolean> {
+        val response = userService.checkUsername(username)
 
         return ResponseEntity.ok(response)
     }

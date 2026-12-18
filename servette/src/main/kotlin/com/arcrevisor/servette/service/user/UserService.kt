@@ -25,4 +25,8 @@ class UserService(
 
         return user
     }
+
+    fun checkEmail(email: String): Boolean = userRepository.existsByEmail(email)
+
+    fun checkUsername(username: String): Boolean = userRepository.existsByUsername(username)
 }
