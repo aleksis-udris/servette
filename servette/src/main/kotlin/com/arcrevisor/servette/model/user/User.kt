@@ -70,13 +70,13 @@ class User {
 
     @CreationTimestamp
     @Column(name = "created_at", insertable = false, updatable = false)
-    val createdAt: LocalDateTime = LocalDateTime.now()
+    var createdAt: LocalDateTime = LocalDateTime.now()
 
     @Column(name = "deleted_at")
     var deletedAt: LocalDateTime? = null
 
     @OneToMany(mappedBy = "user", fetch = FetchType.LAZY)
-    val refreshTokens: MutableSet<RefreshToken> = mutableSetOf()
+    var refreshTokens: MutableSet<RefreshToken> = mutableSetOf()
 
     override fun equals(other: Any?): Boolean {
         if (this === other) return true
