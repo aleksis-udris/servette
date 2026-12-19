@@ -1,5 +1,6 @@
 ### Base Ignore Rules
 /buckets/*
+/batch_actions/
 
 ### Ingestor Specific Ignore Rules
 /ingestor/.env
