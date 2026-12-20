@@ -1,30 +1,21 @@
 package com.arcrevisor.servette.model.catalog.artist
 
 import com.arcrevisor.servette.model.catalog.album.Album
-import jakarta.persistence.Column
-import jakarta.persistence.Embeddable
-import jakarta.persistence.EmbeddedId
-import jakarta.persistence.Entity
-import jakarta.persistence.FetchType
-import jakarta.persistence.Index
-import jakarta.persistence.JoinColumn
-import jakarta.persistence.ManyToOne
-import jakarta.persistence.MapsId
-import jakarta.persistence.Table
+import jakarta.persistence.*
 import java.io.Serializable
-import java.util.UUID
+import java.util.*
 
 @Entity
 @Table(
     name = "artist_album",
     schema = "music_service",
     indexes = [
-        Index(name = "artist_song_song_id_idx", columnList = "song_id", unique = false)
+        Index(name = "artist_album_album_id_idx", columnList = "song_id", unique = false)
     ]
 )
 class ArtistAlbum {
     @EmbeddedId
-    var id: ArtistAlbumId? = null
+    var artistAlbumId: ArtistAlbumId? = null
 
     @MapsId("artistId")
     @ManyToOne(fetch = FetchType.LAZY)
@@ -35,6 +26,14 @@ class ArtistAlbum {
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "album_id")
     var album: Album? = null
+
+    override fun equals(other: Any?): Boolean {
+        if (this === other) return true
+        if (other !is ArtistAlbum) return false
+        return artistAlbumId != null && artistAlbumId == other.artistAlbumId
+    }
+
+    override fun hashCode(): Int = javaClass.hashCode()
 }
 
 

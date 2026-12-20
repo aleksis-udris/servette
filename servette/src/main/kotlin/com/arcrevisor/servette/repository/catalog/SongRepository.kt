@@ -11,6 +11,8 @@ import java.util.UUID
 
 @Repository
 interface SongRepository : JpaRepository<Song, UUID> {
+    fun findAllByTitleContainingIgnoreCase(title: String): List<Song>
+
     fun findSongBySongId(songId: UUID): Song?
 
     fun findAllByAlbum(

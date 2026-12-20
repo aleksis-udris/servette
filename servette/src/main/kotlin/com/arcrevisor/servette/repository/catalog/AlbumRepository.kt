@@ -7,7 +7,7 @@ import java.util.UUID
 
 @Repository
 interface AlbumRepository : JpaRepository<Album, UUID> {
-    fun findAllByTitleContains(title: String): List<Album>
+    fun findAllByTitleContainsIgnoreCase(title: String): List<Album>
     fun findTop6By(): List<Album>
     fun findAlbumByAlbumId(albumId: UUID): Album?
 }

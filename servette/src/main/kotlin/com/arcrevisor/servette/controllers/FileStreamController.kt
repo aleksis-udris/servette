@@ -1,7 +1,6 @@
-package com.arcrevisor.servette.controllers.catalog
+package com.arcrevisor.servette.controllers
 
 import com.arcrevisor.servette.config.StorageProperties
-import com.arcrevisor.servette.config.StreamProperties
 import com.arcrevisor.servette.model.catalog.QualityTier
 import com.arcrevisor.servette.service.catalog.AudioFileService
 import com.arcrevisor.servette.service.catalog.album.AlbumService
@@ -15,22 +14,22 @@ import org.springframework.http.ResponseEntity
 import org.springframework.web.bind.annotation.GetMapping
 import org.springframework.web.bind.annotation.PathVariable
 import org.springframework.web.bind.annotation.RequestMapping
+import org.springframework.web.bind.annotation.RequestParam
 import org.springframework.web.bind.annotation.RestController
 import java.nio.file.Files
-import java.util.*
+import java.nio.file.Path
+import java.util.UUID
 import kotlin.io.path.Path
-import kotlin.io.path.absolutePathString
 import kotlin.io.path.exists
 import kotlin.io.path.isRegularFile
 
 @RestController
 @RequestMapping("/api/files")
 class FileStreamController(
-    private val streamProperties: StreamProperties,
     private val albumService: AlbumService,
     private val artistService: ArtistService,
-    private val storageProperties: StorageProperties,
     private val audioFileService: AudioFileService,
+    storageProperties: StorageProperties,
 ) {
 
     val startPath = Path(storageProperties.storageDirectory)
@@ -69,16 +68,40 @@ class FileStreamController(
     @GetMapping("/pictures/artist/{artistId}")
     fun getArtistPicture(
         @PathVariable artistId: String,
+        @RequestParam(required = false) size: Int? = null
     ): ResponseEntity<Resource> {
         val artist = artistService.getArtist(UUID.fromString(artistId))
 
-        val filePath = startPath
-            .resolve(requireNotNull(artist.imgBucket).trim('/', '\\'))
-            .resolve(requireNotNull(artist.imgStorageKey).trimStart('/', '\\'))
-            .normalize()
+        val filePath = buildVariableFilePath(
+            startPath = startPath,
+            bucket = artist.imgBucket,
+            storageKey = artist.imgStorageKey,
+            size = size,
+        )
 
-        print("Artist path: ${filePath.absolutePathString()}")
+        return fileResourceStream(filePath)
+    }
 
+    @GetMapping("/covers/album/{albumId}")
+    fun getAlbumCover(
+        @PathVariable albumId: String,
+        @RequestParam(required = false) size: Int? = null
+    ) : ResponseEntity<Resource> {
+        val album = albumService.getAlbum(UUID.fromString(albumId))
+
+        val filePath = buildVariableFilePath(
+            startPath = startPath,
+            bucket = album.imgBucket,
+            storageKey = album.imgStorageKey,
+            size = size
+        )
+
+        return fileResourceStream(filePath)
+    }
+
+    private fun fileResourceStream(
+        filePath: Path
+    ): ResponseEntity<Resource> {
         if (!filePath.exists() || !filePath.isRegularFile()) {
             return ResponseEntity.notFound().build()
         }
@@ -93,29 +116,36 @@ class FileStreamController(
             .body(resource)
     }
 
-    @GetMapping("/covers/album/{albumId}")
-    fun getAlbumCover(
-        @PathVariable albumId: String
-    ) : ResponseEntity<Resource> {
-        val album = albumService.getAlbum(UUID.fromString(albumId))
+    private fun buildVariableFilePath(
+        startPath: Path,
+        bucket: String?,
+        storageKey: String?,
+        size: Int?,
+    ): Path {
+        val basePath = startPath
+            .resolve(requireNotNull(bucket).trim('/', '\\'))
 
-        val filePath = startPath
-            .resolve(requireNotNull(album.imgBucket).trim('/', '\\'))
-            .resolve(requireNotNull(album.imgStorageKey).trimStart('/', '\\'))
-            .normalize()
+        val originalPath = basePath
+            .resolve(requireNotNull(storageKey).trimStart('/', '\\'))
 
-        if (!filePath.exists() || !filePath.isRegularFile()) {
-            return ResponseEntity.notFound().build()
+        val allowedSizes = setOf(240, 480, 720, 1080)
+
+        if (size == null || size !in allowedSizes) {
+            return originalPath
         }
 
-        val resource: Resource = FileSystemResource(filePath)
+        val file = originalPath.fileName.toString()
 
-        val detectedType = Files.probeContentType(filePath)
-            ?: MediaTypeFactory.getMediaType(resource).map { it.toString() }
-                .orElse("image/jpeg")
+        val dotIdx = file.lastIndexOf('.')
 
-        return ResponseEntity.ok()
-            .contentType(MediaType.parseMediaType(detectedType))
-            .body(resource)
+        val renamedFile = if (dotIdx != -1) {
+            "${file.substring(0, dotIdx)}_${size}${file.substring(dotIdx)}"
+        } else {
+            "${file}_${size}"
+        }
+
+        val variantPath = originalPath.resolveSibling(renamedFile).normalize()
+
+        return if (Files.exists(variantPath)) variantPath else originalPath
     }
 }

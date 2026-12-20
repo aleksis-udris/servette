@@ -6,21 +6,21 @@ CREATE EXTENSION IF NOT EXISTS "uuid-ossp";
 
 CREATE TYPE file_format AS ENUM('FLAC', 'MP3', 'WAV', 'AAC', 'AIFF');
 
-CREATE TYPE audio_quality AS ENUM('fair', 'good', 'great', 'lossless');
+CREATE TYPE audio_quality AS ENUM('FAIR', 'GOOD', 'GREAT', 'LOSSLESS');
 
-CREATE TYPE album_type AS ENUM('album', 'ep', 'single');
+CREATE TYPE album_type AS ENUM('ALBUM', 'EP', 'SINGLE');
 
-CREATE TYPE device_type AS ENUM('mobile', 'computer', 'tv');
+CREATE TYPE device_type AS ENUM('MOBILE', 'COMPUTER', 'TV');
 
-CREATE TYPE plan_tier AS ENUM('basic', 'premium');
+CREATE TYPE plan_tier AS ENUM('BASIC', 'PREMIUM');
 
-CREATE TYPE visibility AS ENUM('public', 'private', 'privileged');
+CREATE TYPE visibility AS ENUM('PUBLIC', 'PRIVATE', 'PRIVILEGED');
 
-CREATE TYPE song_state AS ENUM('suggested', 'accepted', 'expired');
+CREATE TYPE song_state AS ENUM('SUGGESTED', 'ACCEPTED', 'REJECTED');
 
-CREATE TYPE lyric_format AS ENUM('lrc', 'ttml', 'plain_text');
+CREATE TYPE lyric_format AS ENUM('LRC', 'TTML', 'PLAIN_TEXT');
 
-CREATE TYPE artist_involvement AS ENUM('primary', 'collaborator', 'producer', 'composer', 'lyricist');
+CREATE TYPE artist_involvement AS ENUM('PRIMARY', 'COLLABORATOR', 'PRODUCER', 'COMPOSER', 'LYRICIST');
 
 DROP TABLE IF EXISTS artist;
 CREATE TABLE IF NOT EXISTS artist (
@@ -203,8 +203,8 @@ CREATE TABLE IF NOT EXISTS allowed_editor (
 CREATE INDEX ON allowed_editor(playlist_id);
 CREATE INDEX ON allowed_editor(user_id);
 
-DROP TABLE IF EXISTS user_follow;
-CREATE TABLE IF NOT EXISTS user_follow (
+DROP TABLE IF EXISTS user_followed_user;
+CREATE TABLE IF NOT EXISTS user_followed_user (
 	user_id UUID REFERENCES "user"(user_id) ON DELETE CASCADE,
 	followed_user_id UUID REFERENCES "user"(user_id) ON DELETE CASCADE,
 	followed_at timestamp DEFAULT current_timestamp,
@@ -212,10 +212,10 @@ CREATE TABLE IF NOT EXISTS user_follow (
 	CHECK (user_id <> followed_user_id)
 );
 
-CREATE INDEX ON user_follow(followed_user_id);
+CREATE INDEX ON user_followed_user(followed_user_id);
 
-DROP TABLE IF EXISTS user_block;
-CREATE TABLE IF NOT EXISTS user_block (
+DROP TABLE IF EXISTS user_blocked_user;
+CREATE TABLE IF NOT EXISTS user_blocked_user (
 	user_id UUID REFERENCES "user"(user_id) ON DELETE CASCADE,
 	blocked_user_id UUID REFERENCES "user"(user_id) ON DELETE CASCADE,
 	blocked_at timestamp DEFAULT current_timestamp,
@@ -223,7 +223,7 @@ CREATE TABLE IF NOT EXISTS user_block (
 	CHECK (user_id <> blocked_user_id)
 );
 
-CREATE INDEX ON user_block(blocked_user_id);
+CREATE INDEX ON user_blocked_user(blocked_user_id);
 
 DROP TABLE IF EXISTS user_followed_artist;
 CREATE TABLE IF NOT EXISTS user_followed_artist (
@@ -273,15 +273,31 @@ CREATE TABLE IF NOT EXISTS user_superfavorited_song (
 	PRIMARY KEY (user_id)
 );
 
-DROP TABLE IF EXISTS friendship_song;
+DROP TABLE IF EXISTS friendship_song RESTRICT;
 CREATE TABLE IF NOT EXISTS friendship_song (
-	user_id UUID REFERENCES "user"(user_id) ON DELETE CASCADE,
-	second_user_id UUID REFERENCES "user"(user_id) ON DELETE CASCADE,
-	song_id UUID REFERENCES song(song_id) ON DELETE CASCADE,
-	"state" song_state,
-	created_at timestamp DEFAULT current_timestamp NOT NULL,
-	expires_by timestamp,
-	PRIMARY KEY (user_id, second_user_id)
+    friendship_song_id UUID PRIMARY KEY DEFAULT uuid_generate_v1(),
+    user_id            UUID REFERENCES "user"(user_id) ON DELETE CASCADE,
+    second_user_id     UUID REFERENCES "user"(user_id) ON DELETE CASCADE,
+    song_id            UUID REFERENCES song(song_id) ON DELETE CASCADE,
+    "state"            song_state,
+    created_at         timestamp DEFAULT current_timestamp NOT NULL,
+    accepted_at        timestamp,
+    expires_by         timestamp,
+
+    CONSTRAINT chk_different_users CHECK (user_id <> second_user_id),
+
+    CONSTRAINT chk_state_timestamps CHECK (
+        ("state" = 'ACCEPTED' AND accepted_at IS NOT NULL AND expires_by IS NOT NULL AND expires_by > accepted_at) OR
+        ("state" IN ('SUGGESTED', 'REJECTED') AND accepted_at IS NULL AND expires_by IS NULL)
+    ),
+
+    CONSTRAINT excl_no_overlapping_active_song
+        EXCLUDE USING gist (
+            (LEAST(user_id, second_user_id)) WITH =,
+            (GREATEST(user_id, second_user_id)) WITH =,
+            tsrange(accepted_at, expires_by, '[)') WITH &&
+        )
+        WHERE ("state" = 'ACCEPTED')
 );
 
 DROP TABLE IF EXISTS user_history;
@@ -339,11 +355,11 @@ CREATE INDEX ON song_genre(song_id);
 DROP VIEW IF EXISTS user_friendship;
 CREATE VIEW user_friendship AS
 SELECT f1.user_id, f1.followed_user_id AS friend_id
-	FROM user_follow f1
-	JOIN user_follow f2
+	FROM user_followed_user f1
+	JOIN user_followed_user f2
 		ON f1.followed_user_id = f2.user_id AND f2.followed_user_id = f1.user_id
 	WHERE NOT EXISTS (
-	SELECT 1 FROM user_block b
+	SELECT 1 FROM user_blocked_user b
 		WHERE (b.user_id = f1.user_id AND b.blocked_user_id = f1.followed_user_id)
 			OR (b.user_id = f2.user_id AND b.blocked_user_id = f2.followed_user_id)
 	);

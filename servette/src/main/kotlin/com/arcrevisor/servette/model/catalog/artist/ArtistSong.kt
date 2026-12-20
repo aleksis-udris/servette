@@ -28,7 +28,7 @@ import java.util.UUID
 )
 class ArtistSong {
     @EmbeddedId
-    var id: ArtistSongId? = null
+    var artistSongId: ArtistSongId? = null
 
     @MapsId("artistId")
     @ManyToOne(fetch = FetchType.LAZY)
@@ -44,6 +44,14 @@ class ArtistSong {
     @JdbcTypeCode(SqlTypes.NAMED_ENUM)
     @Column(name = "artist_type")
     var role: ArtistRole? = null
+
+    override fun equals(other: Any?): Boolean {
+        if (this === other) return true
+        if (other !is ArtistSong) return false
+        return artistSongId != null && artistSongId == other.artistSongId
+    }
+
+    override fun hashCode(): Int = javaClass.hashCode()
 }
 
 enum class ArtistRole {
