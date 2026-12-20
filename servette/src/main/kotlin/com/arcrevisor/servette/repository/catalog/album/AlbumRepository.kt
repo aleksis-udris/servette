@@ -1,4 +1,4 @@
-package com.arcrevisor.servette.repository.catalog
+package com.arcrevisor.servette.repository.catalog.album
 
 import com.arcrevisor.servette.model.catalog.album.Album
 import org.springframework.data.jpa.repository.JpaRepository

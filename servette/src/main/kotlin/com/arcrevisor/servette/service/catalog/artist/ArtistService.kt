@@ -1,7 +1,7 @@
 package com.arcrevisor.servette.service.catalog.artist
 
 import com.arcrevisor.servette.model.catalog.artist.Artist
-import com.arcrevisor.servette.repository.catalog.ArtistRepository
+import com.arcrevisor.servette.repository.catalog.artist.ArtistRepository
 import org.springframework.stereotype.Service
 import java.util.UUID
 

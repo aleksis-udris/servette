@@ -2,7 +2,7 @@ package com.arcrevisor.servette.service.catalog.artist
 
 import com.arcrevisor.servette.model.catalog.artist.ArtistSong
 import com.arcrevisor.servette.model.catalog.song.Song
-import com.arcrevisor.servette.repository.catalog.ArtistSongRepository
+import com.arcrevisor.servette.repository.catalog.artist.ArtistSongRepository
 import org.springframework.stereotype.Service
 
 @Service

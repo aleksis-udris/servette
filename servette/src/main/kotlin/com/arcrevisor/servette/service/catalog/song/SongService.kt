@@ -3,7 +3,7 @@ package com.arcrevisor.servette.service.catalog.song
 import com.arcrevisor.servette.model.catalog.album.Album
 import com.arcrevisor.servette.model.catalog.artist.Artist
 import com.arcrevisor.servette.model.catalog.song.Song
-import com.arcrevisor.servette.repository.catalog.SongRepository
+import com.arcrevisor.servette.repository.catalog.song.SongRepository
 import org.springframework.stereotype.Service
 import java.util.UUID
 

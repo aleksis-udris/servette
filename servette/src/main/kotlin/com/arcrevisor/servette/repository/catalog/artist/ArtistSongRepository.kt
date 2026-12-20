@@ -1,4 +1,4 @@
-package com.arcrevisor.servette.repository.catalog
+package com.arcrevisor.servette.repository.catalog.artist
 
 import com.arcrevisor.servette.model.catalog.artist.Artist
 import com.arcrevisor.servette.model.catalog.artist.ArtistSong
